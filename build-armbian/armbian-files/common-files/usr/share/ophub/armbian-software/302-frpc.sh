@@ -84,7 +84,7 @@ software_install() {
     # Copy the complete setup example
     sudo cp -f ${software_dir}/frpc_full.ini /etc/frp
     # Generate common custom settings file
-    sudo cat >${software_conf} <<EOF
+    sudo tee "${software_conf}" >/dev/null <<EOF
 [common]
 server_addr = 127.0.0.1
 server_port = 7000
@@ -104,7 +104,7 @@ EOF
 
     # Add frpc.service
     echo -e "${INFO} Add frpc.service to: [ ${software_service} ]"
-    sudo cat >${software_service} <<EOF
+    sudo tee "${software_service}" >/dev/null <<EOF
 [Unit]
 Description=frpc
 After=network.target

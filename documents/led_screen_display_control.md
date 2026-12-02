@@ -1,6 +1,6 @@
 # LED Screen Display Control Instructions
 
-[English Instructions](#led-screen-display-control-instructions) | [中文说明](#led-屏显示控制说明) | [日本語説明](#led-スクリーン表示制御の説明)
+[English Instructions](#led-screen-display-control-instructions) | [中文说明](#led-屏显示控制说明) | [日本語説明](#led-スクリーン表示制御の説明) | [Hướng dẫn Tiếng Việt](#hướng-dẫn-điều-khiển-màn-hình-led)
 
 - The configuration files are located in the [/usr/share/openvfd](../build-armbian/armbian-files/platform-files/amlogic/rootfs/usr/share/openvfd) directory of the `Armbian/OpenWrt` system. The `Armbian` command file is at [/usr/sbin/armbian-openvfd](../build-armbian/armbian-files/platform-files/amlogic/rootfs/usr/sbin/armbian-openvfd), and the `OpenWrt` command file is at [/usr/sbin/openwrt-openvfd](https://github.com/ophub/amlogic-s9xxx-openwrt/blob/main/make-openwrt/openwrt-files/common-files/usr/sbin/openwrt-openvfd). If these files are not present in your system, upload them manually and assign execution permissions: `chmod +x /usr/share/openvfd/vfdservice /usr/sbin/*-openvfd`.
 
@@ -58,6 +58,66 @@ sed -i 's|^#*openvfd_restart=.*|openvfd_restart="yes"|g' /etc/custom_service/sta
 | diy | 99 | armbian-openvfd 99 | openwrt-openvfd 99 | Enable LED |
 | - | 0 | armbian-openvfd 0 | openwrt-openvfd 0 | Disable LED |
 | - | -u | armbian-openvfd -u | openwrt-openvfd -u | Update Conf |
+
+# Hướng dẫn điều khiển màn hình LED
+
+- Các tệp cấu hình nằm trong thư mục [/usr/share/openvfd](../build-armbian/armbian-files/platform-files/amlogic/rootfs/usr/share/openvfd) của hệ thống `Armbian/OpenWrt`. Tệp lệnh `Armbian` nằm tại [/usr/sbin/armbian-openvfd](../build-armbian/armbian-files/platform-files/amlogic/rootfs/usr/sbin/armbian-openvfd), còn tệp lệnh `OpenWrt` nằm tại [/usr/sbin/openwrt-openvfd](https://github.com/ophub/amlogic-s9xxx-openwrt/blob/main/make-openwrt/openwrt-files/common-files/usr/sbin/openwrt-openvfd). Nếu hệ thống chưa có các tệp này, hãy tải chúng lên thủ công và cấp quyền thực thi: `chmod +x /usr/share/openvfd/vfdservice /usr/sbin/*-openvfd`.
+
+- Cập nhật kernel hệ thống lên phiên bản mới nhất. Với `Armbian`, dùng lệnh `armbian-sync`. Với `OpenWrt`, vào `System Menu` → `Amlogic Service` → `Online Download Update`.
+
+- Các thiết bị đã được kiểm thử gồm: `x96max.conf`, `x96maxplus.conf`, `h96max-x3.conf`, `hk1-x3.conf`, `hk1box.conf`, `tx3.conf`, `x96air.conf` và `x88pro-x3.conf`. Có thể tham khảo [arthur-liberman/vfd-configurations](https://github.com/arthur-liberman/vfd-configurations) và [LibreELEC/linux_openvfd](https://github.com/LibreELEC/linux_openvfd/tree/master/conf) để điều chỉnh cấu hình cho thiết bị khác. Lưu ý: cần giảm `1` ở giá trị thứ hai trong các dòng cấu hình lấy từ những nguồn này. Ví dụ:
+
+```text
+vfd_gpio_clk='0,69,0'
+vfd_gpio_dat='0,70,0'
+```
+
+Sửa thành:
+
+```text
+vfd_gpio_clk='0,68,0'
+vfd_gpio_dat='0,69,0'
+```
+
+- Lấy cấu hình [x96maxplus](../build-armbian/armbian-files/platform-files/amlogic/rootfs/usr/share/openvfd/conf/x96maxplus.conf) làm ví dụ: nếu thứ tự hiển thị giờ không đúng, hãy thử đổi thứ tự các số trong `vfd_chars='4,0,1,2,3'` thành `vfd_chars='1,2,3,4,0'`. Nếu giờ bị lật ngược, hãy thử đổi giá trị đầu tiên `0x02` trong `vfd_display_type='0x02,0x00,0x01,0x00'` thành `0x01`. Nội dung hiển thị có thể được điều chỉnh theo khả năng hỗ trợ của thiết bị trong `functions='usb apps setup sd hdmi cvbs'`.
+
+- Đổi tên tệp cấu hình thành `diy.conf`, tải lên thư mục `/usr/share/openvfd/conf`, rồi chạy `armbian-openvfd 99` để kiểm tra.
+
+- Lệnh `armbian-openvfd 0` tắt màn hình LED và xóa các tiến trình hệ thống liên quan. Trước khi thử từng cấu hình mới, hãy luôn chạy lệnh tắt này trước, sau đó chạy `armbian-openvfd 99` để kiểm tra cấu hình đã sửa.
+
+- Một số thiết bị có thể hiển thị thông báo khởi động trước khi Linux chạy (ví dụ: `BOOT`). Để xóa thông báo này, trước tiên chạy `armbian-openvfd 0` để dừng các dịch vụ hiện tại, sau đó chạy `armbian-openvfd <boxid>` để điều khiển màn hình LED. Muốn tắt hẳn màn hình, chạy lại `armbian-openvfd 0`.
+
+- Khi màn hình hoạt động đúng, hãy thêm lệnh vào các tác vụ khởi động. Thay `15` trong các lệnh sau bằng `BoxID` của thiết bị:
+
+```bash
+# Chạy các lệnh sau trong terminal để bật dịch vụ openvfd
+sed -i 's|^#*openvfd_enable=.*|openvfd_enable="yes"|g' /etc/custom_service/start_service.sh
+sed -i 's|^#*openvfd_boxid=.*|openvfd_boxid="15"|g' /etc/custom_service/start_service.sh
+# Một số thiết bị cần khởi động lại dịch vụ OpenVFD để xóa thông báo 'BOOT' và các thông báo liên quan
+sed -i 's|^#*openvfd_restart=.*|openvfd_restart="yes"|g' /etc/custom_service/start_service.sh
+```
+
+- Khuyến khích mọi người thử nghiệm và chia sẻ tệp cấu hình thiết bị (`diy.conf`) để cộng đồng cùng sử dụng.
+
+| Tên thiết bị | `BoxID` | Lệnh Armbian | Lệnh OpenWrt | Chức năng |
+| --- | --- | --- | --- | --- |
+| x96max | 11 | armbian-openvfd 11 | openwrt-openvfd 11 | Bật LED |
+| x96maxplus | 12 | armbian-openvfd 12 | openwrt-openvfd 12 | Bật LED |
+| x96air | 13 | armbian-openvfd 13 | openwrt-openvfd 13 | Bật LED |
+| h96max-x3 | 14 | armbian-openvfd 14 | openwrt-openvfd 14 | Bật LED |
+| hk1-x3 | 15 | armbian-openvfd 15 | openwrt-openvfd 15 | Bật LED |
+| hk1box | 16 | armbian-openvfd 16 | openwrt-openvfd 16 | Bật LED |
+| tx3 | 17 | armbian-openvfd 17 | openwrt-openvfd 17 | Bật LED |
+| tx3-mini | 18 | armbian-openvfd 18 | openwrt-openvfd 18 | Bật LED |
+| t95 | 19 | armbian-openvfd 19 | openwrt-openvfd 19 | Bật LED |
+| t95z-plus | 20 | armbian-openvfd 20 | openwrt-openvfd 20 | Bật LED |
+| tx9-pro | 21 | armbian-openvfd 21 | openwrt-openvfd 21 | Bật LED |
+| x92 | 22 | armbian-openvfd 22 | openwrt-openvfd 22 | Bật LED |
+| whale | 23 | armbian-openvfd 23 | openwrt-openvfd 23 | Bật LED |
+| x88pro-x3 | 24 | armbian-openvfd 24 | openwrt-openvfd 24 | Bật LED |
+| diy | 99 | armbian-openvfd 99 | openwrt-openvfd 99 | Bật LED |
+| - | 0 | armbian-openvfd 0 | openwrt-openvfd 0 | Tắt LED |
+| - | -u | armbian-openvfd -u | openwrt-openvfd -u | Cập nhật cấu hình |
 
 # LED 屏显示控制说明
 

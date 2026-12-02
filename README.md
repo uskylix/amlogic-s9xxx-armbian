@@ -215,7 +215,7 @@ sudo apt-get install -y $(cat compile-kernel/tools/script/ubuntu2404-build-armbi
 | -k | Kernel | Specify the [kernel version](https://github.com/ophub/kernel/releases/tag/kernel_stable), such as `-k 6.6.12`. Connect multiple kernels with `_`, such as `-k 6.6.12_5.15.50`. The kernel version freely specified by the `-k` parameter is only valid for kernels using `stable/flippy/beta`. Other kernel series such as [rk3588](https://github.com/ophub/kernel/releases/tag/kernel_rk3588) / [rk35xx](https://github.com/ophub/kernel/releases/tag/kernel_rk35xx) can only use specific kernels. |
 | -a | AutoKernel | Set whether to automatically use the latest kernel within the same series. When `true`, the kernel repository is checked for newer versions within the series specified by `-k` (e.g., 6.6.12), and if found, the latest version is used automatically. When `false`, the exact specified version is used. Default: `true` |
 | -t | RootfsType | Set the file system type of the ROOTFS partition. Options: `ext4` or `btrfs`. Example: `-t btrfs`. Default: `ext4` |
-| -s | Size | Set the image partition sizes. To set only the ROOTFS partition, specify a single value (e.g., `-s 2560`). To set both BOOTFS and ROOTFS, join them with `/` (e.g., `-s 512/2560`). Default: `512/2560` |
+| -s | Size | Set the image partition sizes. To set only the ROOTFS partition, specify a single value (e.g., `-s 2560`). To set both BOOTFS and ROOTFS, join them with `/` (e.g., `-s 512/2560`). Default: `512/3000` |
 | -n | BuilderName | Set the Armbian system builder signature. Do not include spaces. Default: none |
 
 - `sudo ./rebuild`: Use default configuration to package all device models.
@@ -261,7 +261,7 @@ These parameters correspond to the local packaging command options described abo
 | armbian_kernel | 6.12.y_6.18.y | Set the kernel [version](https://github.com/ophub/kernel/releases/tag/kernel_stable), refer to `-k` |
 | auto_kernel | true | Set whether to automatically adopt the latest version of the same series kernel, refer to `-a` |
 | armbian_fstype | ext4 | Set the file system type of the system's ROOTFS partition, refer to `-t` |
-| armbian_size | 512/2560 | Set the size of the system BOOTFS and ROOTFS partitions, refer to `-s` |
+| armbian_size | 512/3000 | Set the size of the system BOOTFS and ROOTFS partitions, refer to `-s` |
 | armbian_files | false | Add custom Armbian files. When set, all files in this directory will be copied to [common-files](build-armbian/armbian-files/common-files). The directory structure must mirror the Armbian root directory to ensure files are correctly overlaid (e.g., default configuration files should be placed under `etc/default/`). |
 | builder_name | None | Set the Armbian system builder signature, refer to `-n` |
 

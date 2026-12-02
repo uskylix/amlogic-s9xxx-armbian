@@ -71,7 +71,7 @@ sudo apt-get install -y $(cat compile-kernel/tools/script/ubuntu2404-build-armbi
 
 1. [Actions](https://github.com/ophub/amlogic-s9xxx-armbian/actions) ページで **_`Compile the kernel`_** を選択し、**_`Run workflow`_** ボタンをクリックするとコンパイルを開始できます。
 
-2. テンプレート [compile-kernel-via-docker.yml](../.github/workflows/compile-kernel-via-docker.yml) を参照してください。コードは以下の通りです：
+2. 例として [compile-kernel.yml](../.github/workflows/compile-kernel.yml) ワークフローを参照してください。コードは以下の通りです：
 
 ```yaml
 - name: Compile the kernel

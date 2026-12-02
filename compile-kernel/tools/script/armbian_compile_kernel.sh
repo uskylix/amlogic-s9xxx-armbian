@@ -373,9 +373,11 @@ toolchain_check() {
             rm -f ${toolchain_path}/${gun_file}
 
             # List and check directory names, and change them all to lowercase
-            for dir in $(ls ${toolchain_path}); do
+            for entry in "${toolchain_path}"/*; do
+                [[ -e "${entry}" ]] || continue
+                dir="${entry##*/}"
                 if [[ -d "${toolchain_path}/${dir}" && "${dir}" != "${dir,,}" ]]; then
-                    mv -f ${toolchain_path}/${dir} ${toolchain_path}/${dir,,}
+                    mv -f "${toolchain_path}/${dir}" "${toolchain_path}/${dir,,}"
                 fi
             done
             [[ -d "${toolchain_path}/${gun_file//.tar.xz/}/bin" ]] || error_msg "The gcc is not set!"
@@ -407,7 +409,7 @@ query_version() {
 
     # Query the latest kernel in a loop
     i=1
-    for KERNEL_VAR in ${build_kernel[@]}; do
+    for KERNEL_VAR in "${build_kernel[@]}"; do
         echo -e "${INFO} (${i}) Auto query the latest kernel version of the same series for [ ${KERNEL_VAR} ]"
         # Identify the kernel mainline
         MAIN_LINE="$(echo ${KERNEL_VAR} | awk -F '.' '{print $1"."$2}')"
@@ -537,7 +539,7 @@ get_kernel_config() {
     done
     [[ "${?}" -eq 0 ]] || error_msg "Failed to clone the [ ${kernel_config_repo} ] repository."
 
-    rm -rf ${config_path}/*
+    rm -rf "${config_path:?}/"*
     cp -f ${tmp_path}/${kernel_config_path}/${config_flavor}/config-* ${config_path}/
     [[ "${?}" -eq 0 ]] || error_msg "Failed to copy the kernel config file."
     echo -e "${INFO} Kernel config files [ ${config_flavor} ] downloaded to [ ${config_path} ]."
@@ -593,7 +595,7 @@ compile_env() {
     deb_path="${output_path}/deb-${kernel_version}"
 
     # Create a temp directory
-    rm -rf ${output_path}/{boot/,dtb/,modules/,header/,libc_headers/,${kernel_version}/,deb-${kernel_version}/} || true
+    rm -rf "${output_path:?}"/{boot/,dtb/,modules/,header/,libc_headers/,${kernel_version}/,deb-${kernel_version}/} || true
     mkdir -p ${output_path}/{boot/,dtb/{allwinner/,amlogic/,rockchip/},modules/,header/,libc_headers/,${kernel_version}/,deb-${kernel_version}/}
 
     cd ${kernel_path}/${local_kernel_path}
@@ -1488,9 +1490,9 @@ clean_tmp() {
     echo -e "${STEPS} Cleaning up temporary files..."
 
     sync && sleep 3
-    rm -rf ${output_path}/{boot/,dtb/,modules/,header/,libc_headers/,${kernel_version}/,deb-${kernel_version}/} || true
-    [[ "${delete_source}" =~ ^(true|yes)$ ]] && rm -rf ${kernel_path}/* || true
-    rm -rf ${tmp_backup_path} || true
+    rm -rf "${output_path:?}"/{boot/,dtb/,modules/,header/,libc_headers/,${kernel_version}/,deb-${kernel_version}/} || true
+    [[ "${delete_source}" =~ ^(true|yes)$ ]] && rm -rf "${kernel_path:?}/"* || true
+    rm -rf "${tmp_backup_path:?}" || true
 
     # Show ccache statistics
     echo -e "${INFO} ccache statistics:"
@@ -1503,7 +1505,7 @@ loop_recompile() {
     cd ${current_path}
 
     j="1"
-    for k in ${build_kernel[@]}; do
+    for k in "${build_kernel[@]}"; do
         # kernel_version, such as [ 6.1.15 ]
         kernel_version="${k}"
         # kernel <VERSION> and <PATCHLEVEL>, such as [ 6.1 ]
@@ -1577,7 +1579,7 @@ echo -e "${INFO} Kernel initrd compress: [ ${compress_format} ]"
 echo -e "${INFO} Ccache clear: [ ${ccache_clear} ]"
 echo -e "${INFO} Delete source: [ ${delete_source} ]"
 echo -e "${INFO} Silent log: [ ${silent_log} ]"
-echo -e "${INFO} Kernel list: [ $(echo ${build_kernel[@]} | xargs) ] \n"
+echo -e "${INFO} Kernel list: [ ${build_kernel[*]} ] \n"
 
 # Loop to compile the kernel
 loop_recompile

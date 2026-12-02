@@ -59,7 +59,7 @@ platform_files="${build_path}/armbian-files/platform-files"
 different_files="${build_path}/armbian-files/different-files"
 model_conf="${common_files}/etc/model_database.conf"
 firmware_path="${common_files}/usr/lib/firmware"
-tmp_dir="${current_path}/build/tmp_dir"
+tmp_dir="${current_path}/build/tmp_dir.${BASHPID:-$$}"
 tmp_outpath="${tmp_dir}/tmp_out"
 tmp_armbian="${tmp_dir}/tmp_armbian"
 tmp_build="${tmp_dir}/tmp_build"
@@ -324,7 +324,7 @@ check_data() {
         elif [[ -n "${platform_range}" ]]; then
             build_armbian=("${build_armbian[@]:0:${platform_range}}")
         fi
-        board_list=":($(echo ${build_armbian[@]} | sed -e 's/ /\|/g')):(yes)"
+        board_list=":($(IFS='|'; echo "${build_armbian[*]}")):(yes)"
     elif [[ "${build_board}" =~ ^(first|last)([0-9]+)$ ]]; then
         # first<N>: first N boards, last<N>: last N boards
         slice_type="${BASH_REMATCH[1]}"
@@ -336,7 +336,7 @@ check_data() {
         ))
         [[ "${slice_type}" == "first" ]] && build_armbian=("${build_armbian[@]:0:${slice_num}}")
         [[ "${slice_type}" == "last" ]] && build_armbian=("${build_armbian[@]: -${slice_num}}")
-        board_list=":($(echo ${build_armbian[@]} | sed -e 's/ /\|/g')):(yes)"
+        board_list=":($(IFS='|'; echo "${build_armbian[*]}")):(yes)"
     elif [[ "${build_board}" =~ ^range([0-9]+)_([0-9]+)$ ]]; then
         # range<N>_<M>: boards from index N, count M-N
         range_start="${BASH_REMATCH[1]}"
@@ -347,7 +347,7 @@ check_data() {
                 sort -u | xargs
         ))
         build_armbian=("${build_armbian[@]:${range_start}:$((range_end - range_start))}")
-        board_list=":($(echo ${build_armbian[@]} | sed -e 's/ /\|/g')):(yes)"
+        board_list=":($(IFS='|'; echo "${build_armbian[*]}")):(yes)"
     else
         board_list=":($(echo ${build_board} | sed -e 's/_/\|/g')):(yes|no)"
         # Deduplicate while preserving order so [ -b s905x_s905x ] doesn't build twice.
@@ -418,7 +418,7 @@ check_data() {
 
     # Check the kernel tags list
     [[ "${#tags_list[@]}" -eq 0 ]] && error_msg "The [ tags_list ] is missing, stop building."
-    echo -e "${INFO} The kernel tags list: [ ${!tags_list[@]} ]"
+    echo -e "${INFO} The kernel tags list: [ ${!tags_list[*]} ]"
 
     # Convert kernel repository address to api format
     [[ "${kernel_repo}" =~ ^https: ]] && kernel_repo="$(echo ${kernel_repo} | awk -F'/' '{print $4"/"$5}')"
@@ -1387,6 +1387,7 @@ loop_rebuild() {
     cd "${current_path}"
     echo -e "${STEPS} Building Armbian images..."
 
+    local skipped_builds=0
     j="1"
     for b in "${build_armbian[@]}"; do
         {
@@ -1406,6 +1407,7 @@ loop_rebuild() {
                     now_remaining_space=$((${avail_kib:-0} / 1024 / 1024))
                     if [[ "${now_remaining_space}" -le 6 ]]; then
                         echo -e "${WARNING} Remaining space is less than 6 GiB. Skipping this build."
+                        skipped_builds=$((skipped_builds + 1))
                         break
                     else
                         echo "Remaining space: ${now_remaining_space} GiB."
@@ -1428,6 +1430,8 @@ loop_rebuild() {
             ((j++))
         }
     done
+
+    [[ "${skipped_builds}" -eq 0 ]] || error_msg "Skipped [ ${skipped_builds} ] build(s) because less than 6 GiB of disk space remained."
 }
 
 # Show welcome message
@@ -1449,7 +1453,7 @@ download_depends
 download_kernel
 
 # Show rebuild settings
-echo -e "${INFO} [ ${#build_armbian[@]} ] lists of Armbian board: [ $(echo ${build_armbian[@]} | xargs) ]"
+echo -e "${INFO} [ ${#build_armbian[@]} ] lists of Armbian board: [ ${build_armbian[*]} ]"
 echo -e "${INFO} ROOTFS type: [ ${rootfs_type} ]"
 echo -e "${INFO} Kernel Repo: [ ${kernel_repo} ], Kernel Usage: [ ${kernel_usage} ] \n"
 # Show server start information

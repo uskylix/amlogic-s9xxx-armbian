@@ -202,7 +202,7 @@ EOF
             down_script="https://raw.githubusercontent.com/ophub/amlogic-s9xxx-armbian/refs/heads/main/build-armbian/armbian-files/common-files/usr/sbin/armbian-kernel"
             add_script="usr/sbin/armbian-kernel"
             sudo mkdir -p usr/sbin/
-            sudo wget -q --show-progress --no-check-certificate -O ${add_script} ${down_script}
+            sudo wget -q --show-progress -O ${add_script} ${down_script}
             [[ "${?}" == "0" ]] && {
                 sudo chmod +x ${add_script}
                 sudo chown root:root ${add_script}

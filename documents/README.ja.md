@@ -459,11 +459,11 @@ docker rm -f armbian-resolute
 
 ## 9. Armbian カーネルのコンパイル
 
-Ubuntu、Debian、Armbian システムでのカーネルコンパイルをサポートしており、ローカルコンパイルと GitHub Actions クラウドコンパイルの両方に対応しています。詳細な方法については [カーネルコンパイル説明](../../compile-kernel/README.ja.md) を参照してください。
+Ubuntu、Debian、Armbian システムでのカーネルコンパイルをサポートしており、ローカルコンパイルと GitHub Actions クラウドコンパイルの両方に対応しています。詳細な方法については [カーネルコンパイル説明](../compile-kernel/README.ja.md) を参照してください。
 
 ### 9.1 カスタムカーネルパッチの追加方法
 
-カーネルパッチディレクトリ [tools/patch](../../compile-kernel/tools/patch) に共通カーネルパッチディレクトリ（`common-kernel-patches`）、または `カーネルソースリポジトリと同名` のディレクトリがある場合（例：[linux-5.15.y](https://github.com/unifreq/linux-5.15.y)）、`-p true` でカーネルパッチを自動適用できます。パッチディレクトリの命名規則は以下の通りです：
+カーネルパッチディレクトリ [tools/patch](../compile-kernel/tools/patch) に共通カーネルパッチディレクトリ（`common-kernel-patches`）、または `カーネルソースリポジトリと同名` のディレクトリがある場合（例：[linux-5.15.y](https://github.com/unifreq/linux-5.15.y)）、`-p true` でカーネルパッチを自動適用できます。パッチディレクトリの命名規則は以下の通りです：
 
 ```shell
 ~/amlogic-s9xxx-armbian
@@ -1303,7 +1303,7 @@ Android 起動ロゴが必要な場合、追加で `logo` パーティション�
 
 #### 12.10.4 eMMC インストールへの使用
 
-デバイスが `armbian-install` の使用時に `-a` パラメータ（[ampart](https://github.com/7Ji/ampart) を使用して eMMC パーティションレイアウトを調整）が `yes`（デフォルト値）で失敗した場合、そのデバイスは最適なパーティションレイアウトを使用できません（つまり、DTB パーティション情報を `data` のみに調整し、そこから eMMC パーティション情報を生成し、残存するすべてのパーティションを前方に移動させ、117M 以降のスペースがすべて使用可能になります）。[armbian-install](../build-armbian/armbian-files/common-files/usr/sbin/armbian-install) 内の対応するパーティション情報を変更する必要があります。
+デバイスが `armbian-install` の使用時に `-a` パラメータ（[ampart](https://github.com/7Ji/ampart) を使用して eMMC パーティションレイアウトを調整）が `yes`（デフォルト値）で失敗した場合、そのデバイスは最適なパーティションレイアウトを使用できません（つまり、DTB パーティション情報を `data` のみに調整し、そこから eMMC パーティション情報を生成し、残存するすべてのパーティションを前方に移動させ、117M 以降のスペースがすべて使用可能になります）。[armbian-install](../build-armbian/armbian-files/platform-files/amlogic/rootfs/usr/sbin/armbian-install) 内の対応するパーティション情報を変更する必要があります。
 
 このファイルでは、パーティションレイアウトを宣言する重要なパラメータが3つあります：`BLANK1`、`BOOT`、`BLANK2`。`BLANK1` は eMMC の先頭から数えて使用不可能なサイズ、`BOOT` は `BLANK1` の後にカーネルや DTB などのファイルを格納するパーティションサイズ（256M 以上を推奨）、`BLANK2` は `BOOT` の後の使用不可能なサイズを表します。その後ろのスペースはすべて `ROOT` パーティションの作成に使用され、システム内の `/boot` マウントポイント以外のデータを格納します。3つとも整数で、単位は MiB (1 MiB = 1024 KiB = 1024^2 Byte) です。
 

@@ -9,7 +9,7 @@ inputs:
     default: "armbian"
   # For build armbian -----
   armbian_path:
-    description: "Set Armbian file path."
+    description: "Set Armbian file path; a glob must match exactly one file."
     required: false
     default: "build/output/images/*.img"
   armbian_board:
@@ -122,132 +122,192 @@ runs:
   using: "composite"
   steps:
     - shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        WORKSPACE: ${{ github.workspace }}
+        INPUT_BUILD_TARGET: ${{ inputs.build_target }}
+        INPUT_ARMBIAN_PATH: ${{ inputs.armbian_path }}
+        INPUT_ARMBIAN_BOARD: ${{ inputs.armbian_board }}
+        INPUT_KERNEL_REPO: ${{ inputs.kernel_repo }}
+        INPUT_KERNEL_USAGE: ${{ inputs.kernel_usage }}
+        INPUT_ARMBIAN_KERNEL: ${{ inputs.armbian_kernel }}
+        INPUT_AUTO_KERNEL: ${{ inputs.auto_kernel }}
+        INPUT_ARMBIAN_FSTYPE: ${{ inputs.armbian_fstype }}
+        INPUT_ARMBIAN_SIZE: ${{ inputs.armbian_size }}
+        INPUT_ARMBIAN_FILES: ${{ inputs.armbian_files }}
+        INPUT_BUILDER_NAME: ${{ inputs.builder_name }}
+        INPUT_KERNEL_SOURCE: ${{ inputs.kernel_source }}
+        INPUT_KERNEL_VERSION: ${{ inputs.kernel_version }}
+        INPUT_KERNEL_AUTO: ${{ inputs.kernel_auto }}
+        INPUT_KERNEL_PACKAGE: ${{ inputs.kernel_package }}
+        INPUT_KERNEL_SIGN: ${{ inputs.kernel_sign }}
+        INPUT_KERNEL_TOOLCHAIN: ${{ inputs.kernel_toolchain }}
+        INPUT_CONFIG_FLAVOR: ${{ inputs.config_flavor }}
+        INPUT_KERNEL_CONFIG: ${{ inputs.kernel_config }}
+        INPUT_KERNEL_PATCH: ${{ inputs.kernel_patch }}
+        INPUT_AUTO_PATCH: ${{ inputs.auto_patch }}
+        INPUT_COMPRESS_FORMAT: ${{ inputs.compress_format }}
+        INPUT_DELETE_SOURCE: ${{ inputs.delete_source }}
+        INPUT_SILENT_LOG: ${{ inputs.silent_log }}
+        INPUT_ENABLE_LOG: ${{ inputs.enable_log }}
+        INPUT_CCACHE_CLEAR: ${{ inputs.ccache_clear }}
+        INPUT_DOCKER_HOSTPATH: ${{ inputs.docker_hostpath }}
+        INPUT_DOCKER_IMAGE: ${{ inputs.docker_image }}
       run: |
-        cd ${{ github.action_path }}
+        cd "${ACTION_PATH}"
         echo -e "Current running path: [ ${PWD} ]"
-        build_target="${{ inputs.build_target }}"
+        build_target="${INPUT_BUILD_TARGET}"
         [[ -z "${build_target}" ]] && build_target="armbian"
 
         if [[ "${build_target}" == "armbian" ]]; then
 
-            cd ${{ github.action_path }}
+            cd "${ACTION_PATH}"
             echo -e "Starting Armbian rebuild..."
 
-            armbian_file="${{ inputs.armbian_path }}"
+            armbian_file="${INPUT_ARMBIAN_PATH}"
             armbian_filename="${armbian_file##*/}"
             armbian_filepath="build/output/images"
             echo -e "Armbian file input parameters: [ ${armbian_file} ]"
             [[ -z "${armbian_file}" ]] && echo -e "The [ armbian_path ] variable must be specified." && exit 1
-            [[ -d "${armbian_filepath}" ]] || mkdir -p ${armbian_filepath}
+            [[ -d "${armbian_filepath}" ]] || mkdir -p "${armbian_filepath}"
             if [[ "${armbian_file}" =~ ^http ]]; then
                 echo -e "Downloading file: [ ${armbian_file} ]"
                 curl -fsSL "${armbian_file}" -o "${armbian_filepath}/${armbian_filename}"
             else
-                if [[ -z "$(ls ${armbian_filepath}/${armbian_filename} 2>/dev/null)" ]]; then
-                    echo -e "Copying files: [ ${armbian_file} ]"
-                    if [[ "${armbian_file}" =~ ^/ ]]; then
-                        cp -vf ${armbian_file} -t ${armbian_filepath}/ || true
-                    else
-                        cp -vf ${{ github.workspace }}/${armbian_file} -t ${armbian_filepath}/ || true
-                    fi
-                else
-                    echo -e "File [ ${armbian_filepath}/${armbian_filename} ] already exists, skipping."
+                source_pattern="${armbian_file}"
+                [[ "${source_pattern}" == /* ]] || source_pattern="${WORKSPACE}/${source_pattern}"
+                mapfile -t input_files < <(compgen -G "${source_pattern}")
+                if [[ "${#input_files[@]}" -ne 1 ]]; then
+                    echo "error: armbian_path must resolve to exactly one file; found ${#input_files[@]}."
+                    exit 1
+                fi
+                source_file="${input_files[0]}"
+                armbian_filename="${source_file##*/}"
+                destination_file="${armbian_filepath}/${armbian_filename}"
+                if [[ ! -e "${destination_file}" || ! "${source_file}" -ef "${destination_file}" ]]; then
+                    echo -e "Copying file: [ ${source_file} ]"
+                    cp -vf -- "${source_file}" -t "${armbian_filepath}/"
                 fi
             fi
             sync
             echo -e "Contents of [ ${armbian_filepath} ] directory: \n$(ls -lh ${armbian_filepath} 2>/dev/null)"
 
-            cd ${armbian_filepath}
+            cd "${armbian_filepath}"
             echo -e "Checking the Armbian file format..."
-            down_file="$(ls -l *.img* 2>/dev/null | grep "^-" | awk '{print $9}' | sort -u | head -n 1)"
-            if [[ -n "${down_file}" ]]; then
-                echo -e "Selected Armbian file: [ ${down_file} ]"
-            else
-                echo -e "The Armbian file is invalid!"
+            down_file="${armbian_filename}"
+            [[ -f "${down_file}" ]] || {
+                echo "error: selected Armbian file [ ${down_file} ] does not exist."
                 exit 1
-            fi
+            }
+            echo -e "Selected Armbian file: [ ${down_file} ]"
             # Decompress the Armbian image file. Use -k to keep the original
             # compressed file so its sha256sum is preserved for upload dedup.
             case "${down_file}" in
-                *.img.gz) gzip -dkf "${down_file}" 2>/dev/null && sync ;;
-                *.img.xz) xz -dk "${down_file}" 2>/dev/null && sync ;;
-                *.zip)    unzip -o "${down_file}" 2>/dev/null && sync ;;
+                *.img.gz)
+                    gzip -dkf -- "${down_file}"
+                    down_file="${down_file%.gz}"
+                    sync
+                    ;;
+                *.img.xz)
+                    xz -dkf -- "${down_file}"
+                    down_file="${down_file%.xz}"
+                    sync
+                    ;;
+                *.zip)
+                    mapfile -t zip_images < <(unzip -Z1 "${down_file}" | awk 'tolower($0) ~ /\.img$/')
+                    if [[ "${#zip_images[@]}" -ne 1 ]]; then
+                        echo "error: ZIP input must contain exactly one .img file; found ${#zip_images[@]}."
+                        exit 1
+                    fi
+                    down_file="${zip_images[0]##*/}"
+                    unzip -p "${armbian_filename}" "${zip_images[0]}" >"${down_file}"
+                    ;;
+                *.img) ;;
+                *)
+                    echo "error: unsupported Armbian image format: [ ${down_file} ]"
+                    exit 1
+                    ;;
             esac
-            echo -e "Armbian file: \n$(ls -lh *.img 2>/dev/null)"
+            [[ -f "${down_file}" ]] || {
+                echo "error: failed to prepare Armbian image [ ${down_file} ]."
+                exit 1
+            }
+            echo -e "Armbian file: \n$(ls -lh -- "${down_file}" 2>/dev/null)"
 
             echo -e "Checking the Armbian filename (-trunk_)..."
-            image_file="$(ls *.img 2>/dev/null | head -n 1)"
+            image_file="${down_file}"
             if [[ "${image_file}" =~ "-trunk_" ]]; then
                 echo -e "The Armbian filename is correct."
             else
                 echo -e "Modifying Armbian filename..."
                 # Get image version, such as 25.11.0
-                image_version="$(echo ${image_file} | grep -oE '[0-9]{2}\.[0-9]{1,2}\.[0-9]{1,2}' | head -n 1)"
+                image_version="$(echo "${image_file}" | grep -oE '[0-9]{2}\.[0-9]{1,2}\.[0-9]{1,2}' | head -n 1)"
                 # Get image kernel version, such as 6.12.56
-                image_kernel="$(echo ${image_file} | grep -oE '[0-9]+\.[0-9]{1,2}\.[0-9]{1,3}' | grep -vxF "${image_version}" | head -n 1)"
+                image_kernel="$(echo "${image_file}" | grep -oE '[0-9]+\.[0-9]{1,2}\.[0-9]{1,3}' | grep -vxF "${image_version}" | head -n 1)"
                 # Get image codename, such as trixie
-                image_codename="$(echo ${image_file} | grep -oE "(trixie|bookworm|bullseye|resolute|noble|jammy)" || echo '')"
+                image_codename="$(echo "${image_file}" | grep -oE "(trixie|bookworm|bullseye|resolute|noble|jammy)" || echo '')"
                 # Rename armbian image file
                 image_save_name="Armbian_${image_version}-trunk_${image_codename}_arm64_${image_kernel}.img"
-                rm -f ${image_save_name}
-                mv -f ${image_file} ${image_save_name}
+                rm -f -- "${image_save_name}"
+                mv -f -- "${image_file}" "${image_save_name}"
+                image_file="${image_save_name}"
                 echo -e "Renamed Armbian file: [ ${image_save_name} ]"
             fi
 
             # Custom Armbian rebuild files
-            if [[ -n "${{ inputs.armbian_files }}" && "${{ inputs.armbian_files }}" != "false" ]]; then
+            if [[ -n "${INPUT_ARMBIAN_FILES}" && "${INPUT_ARMBIAN_FILES}" != "false" ]]; then
                 echo -e "Adding custom Armbian rebuild files..."
-                copy_from_path="${{ inputs.armbian_files }}"
+                copy_from_path="${INPUT_ARMBIAN_FILES}"
                 copy_from_path="${copy_from_path%/}"
-                [[ "${copy_from_path}" != /* ]] && copy_from_path="${{ github.workspace }}/${copy_from_path}"
+                [[ "${copy_from_path}" != /* ]] && copy_from_path="${WORKSPACE}/${copy_from_path}"
                 copy_to_path="build-armbian/armbian-files/common-files"
-                cp -avf --no-preserve=ownership "${copy_from_path}/." -t "${copy_to_path}/" || true
+                cp -avf --no-preserve=ownership "${copy_from_path}/." -t "${copy_to_path}/"
             else
                 echo -e "Using the default Armbian rebuild files."
             fi
 
             # Set builder custom signature
-            [[ -n "${{ inputs.builder_name }}" ]] && {
-                builder_name="${{ inputs.builder_name }}"
+            [[ -n "${INPUT_BUILDER_NAME}" ]] && {
+                builder_name="${INPUT_BUILDER_NAME}"
                 builder_name="${builder_name// /-}"
             }
 
-            cd ${{ github.action_path }}
+            cd "${ACTION_PATH}"
             echo -e "Starting to rebuild Armbian..."
             make_args=()
-            [[ -n "${{ inputs.armbian_board }}"   ]] && make_args+=(-b "${{ inputs.armbian_board }}")
-            [[ -n "${{ inputs.kernel_repo }}"     ]] && make_args+=(-r "${{ inputs.kernel_repo }}")
-            [[ -n "${{ inputs.kernel_usage }}"    ]] && make_args+=(-u "${{ inputs.kernel_usage }}")
-            [[ -n "${{ inputs.armbian_kernel }}"  ]] && make_args+=(-k "${{ inputs.armbian_kernel }}")
-            [[ -n "${{ inputs.auto_kernel }}"     ]] && make_args+=(-a "${{ inputs.auto_kernel }}")
-            [[ -n "${{ inputs.armbian_fstype }}"  ]] && make_args+=(-t "${{ inputs.armbian_fstype }}")
-            [[ -n "${{ inputs.armbian_size }}"    ]] && make_args+=(-s "${{ inputs.armbian_size }}")
+            [[ -n "${INPUT_ARMBIAN_BOARD}"   ]] && make_args+=(-b "${INPUT_ARMBIAN_BOARD}")
+            [[ -n "${INPUT_KERNEL_REPO}"     ]] && make_args+=(-r "${INPUT_KERNEL_REPO}")
+            [[ -n "${INPUT_KERNEL_USAGE}"    ]] && make_args+=(-u "${INPUT_KERNEL_USAGE}")
+            [[ -n "${INPUT_ARMBIAN_KERNEL}"  ]] && make_args+=(-k "${INPUT_ARMBIAN_KERNEL}")
+            [[ -n "${INPUT_AUTO_KERNEL}"     ]] && make_args+=(-a "${INPUT_AUTO_KERNEL}")
+            [[ -n "${INPUT_ARMBIAN_FSTYPE}"  ]] && make_args+=(-t "${INPUT_ARMBIAN_FSTYPE}")
+            [[ -n "${INPUT_ARMBIAN_SIZE}"    ]] && make_args+=(-s "${INPUT_ARMBIAN_SIZE}")
             [[ -n "${builder_name}"               ]] && make_args+=(-n "${builder_name}")
             sudo ./rebuild "${make_args[@]}"
 
-            cd ${{ github.action_path }}/${armbian_filepath}
-            # Remove the decompressed input .img to free up space; the original .img.gz is kept.
-            rm -f *-trunk_*.img
-            # Compress any remaining .img files (e.g. user-supplied extras). Guard against an
-            # empty glob and prefer pigz when present, otherwise fall back to gzip.
-            shopt -s nullglob
-            imgs=( *.img )
-            shopt -u nullglob
-            if [[ "${#imgs[@]}" -gt 0 ]]; then
-                if command -v pigz >/dev/null 2>&1; then
-                    pigz -qf "${imgs[@]}"
-                else
-                    gzip -qf "${imgs[@]}"
-                fi
+            cd "${ACTION_PATH}/${armbian_filepath}"
+            # Remove the decompressed input image; retain compressed source files for upload dedup.
+            rm -f -- "${image_file}"
+            mapfile -t imgs < <(compgen -G "*.img")
+            if [[ "${#imgs[@]}" -eq 0 ]]; then
+                echo "error: rebuild produced no .img files in [ ${PWD} ]."
+                echo "PACKAGED_STATUS=failure" >> "${GITHUB_ENV}"
+                exit 1
             fi
-            if [[ -z "$(ls *.img.gz 2>/dev/null)" ]]; then
-                echo "error: No .img.gz file produced in [ ${PWD} ], aborting."
-                echo "PACKAGED_STATUS=failure" >> ${GITHUB_ENV}
+            if command -v pigz >/dev/null 2>&1; then
+                pigz -qf "${imgs[@]}"
+            else
+                gzip -qf "${imgs[@]}"
+            fi
+            mapfile -t packaged_images < <(compgen -G "*.img.gz")
+            if [[ "${#packaged_images[@]}" -lt "${#imgs[@]}" ]]; then
+                echo "error: failed to compress one or more rebuilt .img files."
+                echo "PACKAGED_STATUS=failure" >> "${GITHUB_ENV}"
                 exit 1
             fi
             sync && sleep 3
 
-            cd ${{ github.action_path }}
+            cd "${ACTION_PATH}"
             echo -e "Output environment variables."
             echo "PACKAGED_OUTPUTPATH=${PWD}/${armbian_filepath}" >> ${GITHUB_ENV}
             echo "PACKAGED_OUTPUTDATE=$(date +"%m.%d.%H%M")" >> ${GITHUB_ENV}
@@ -259,17 +319,19 @@ runs:
 
         elif [[ "${build_target}" == "kernel" ]]; then
 
-            cd ${{ github.action_path }}
+            cd "${ACTION_PATH}"
             echo -e "Starting kernel compilation..."
 
             # Custom kernel config files
             config_filepath="compile-kernel/tools/config"
             [[ -d "${config_filepath}" ]] || mkdir -p ${config_filepath}
-            if [[ -n "${{ inputs.kernel_config }}" && "${{ inputs.kernel_config }}" != "false" ]]; then
-                if [[ "$(ls ${{ github.workspace }}/${{ inputs.kernel_config }}/config-* -l 2>/dev/null | grep "^-" | wc -l)" -ne "0" ]]; then
+            if [[ -n "${INPUT_KERNEL_CONFIG}" && "${INPUT_KERNEL_CONFIG}" != "false" ]]; then
+                kernel_config_path="${WORKSPACE}/${INPUT_KERNEL_CONFIG}"
+                mapfile -t kernel_config_files < <(compgen -G "${kernel_config_path}/config-*")
+                if [[ "${#kernel_config_files[@]}" -gt 0 ]]; then
                     echo -e "Using a custom kernel compilation template..."
                     rm -f ${config_filepath}/* 2>/dev/null && sync
-                    cp -vrf "${{ github.workspace }}/${{ inputs.kernel_config }}/." -t "${config_filepath}/" || true
+                    cp -vrf "${kernel_config_path}/." -t "${config_filepath}/"
                     echo -e "List of Kernel Custom Compilation Configuration Templates: \n$(ls -lh ${config_filepath} 2>/dev/null)"
                 else
                     echo -e "The custom kernel compilation template path is invalid. Using the default template."
@@ -281,11 +343,12 @@ runs:
             # Custom kernel patch files
             custom_kernel_patch="compile-kernel/tools/patch"
             [[ -d "${custom_kernel_patch}" ]] || mkdir -p ${custom_kernel_patch}
-            if [[ -n "${{ inputs.kernel_patch }}" && "${{ inputs.kernel_patch }}" != "false" ]]; then
-                if [[ -d "${{ github.workspace }}/${{ inputs.kernel_patch }}" ]]; then
+            if [[ -n "${INPUT_KERNEL_PATCH}" && "${INPUT_KERNEL_PATCH}" != "false" ]]; then
+                kernel_patch_path="${WORKSPACE}/${INPUT_KERNEL_PATCH}"
+                if [[ -d "${kernel_patch_path}" ]]; then
                     echo -e "Using custom kernel patches..."
                     rm -rf ${custom_kernel_patch}/* 2>/dev/null && sync
-                    cp -vrf "${{ github.workspace }}/${{ inputs.kernel_patch }}/." -t "${custom_kernel_patch}/" || true
+                    cp -vrf "${kernel_patch_path}/." -t "${custom_kernel_patch}/"
                     echo -e "Directory of custom kernel patches: \n$(ls -lh ${custom_kernel_patch} 2>/dev/null)"
                 else
                     echo -e "Invalid custom kernel patch directory. Skipping."
@@ -295,31 +358,31 @@ runs:
             fi
 
             # Set kernel custom signature
-            [[ -n "${{ inputs.kernel_sign }}" ]] && {
-                kernel_sign="${{ inputs.kernel_sign }}"
+            [[ -n "${INPUT_KERNEL_SIGN}" ]] && {
+                kernel_sign="${INPUT_KERNEL_SIGN}"
                 kernel_sign="${kernel_sign// /-}"
             }
 
             echo -e "Building kernel compilation command."
             make_args=()
-            [[ -n "${{ inputs.kernel_source }}"    ]] && make_args+=(-r "${{ inputs.kernel_source }}")
-            [[ -n "${{ inputs.kernel_version }}"   ]] && make_args+=(-k "${{ inputs.kernel_version }}")
-            [[ -n "${{ inputs.kernel_auto }}"      ]] && make_args+=(-a "${{ inputs.kernel_auto }}")
-            [[ -n "${{ inputs.kernel_package }}"   ]] && make_args+=(-m "${{ inputs.kernel_package }}")
-            [[ -n "${{ inputs.auto_patch }}"       ]] && make_args+=(-p "${{ inputs.auto_patch }}")
-            [[ -n "${{ inputs.kernel_toolchain }}" ]] && make_args+=(-t "${{ inputs.kernel_toolchain }}")
-            [[ -n "${{ inputs.compress_format }}"  ]] && make_args+=(-z "${{ inputs.compress_format }}")
-            [[ -n "${{ inputs.delete_source }}"    ]] && make_args+=(-d "${{ inputs.delete_source }}")
-            [[ -n "${{ inputs.silent_log }}"       ]] && make_args+=(-s "${{ inputs.silent_log }}")
-            [[ -n "${{ inputs.ccache_clear }}"     ]] && make_args+=(-c "${{ inputs.ccache_clear }}")
-            [[ -n "${{ inputs.config_flavor }}"    ]] && make_args+=(-f "${{ inputs.config_flavor }}")
-            [[ -n "${{ inputs.enable_log }}"       ]] && make_args+=(-l "${{ inputs.enable_log }}")
-            [[ -n "${{ inputs.docker_hostpath }}"  ]] && make_args+=(-h "${{ inputs.docker_hostpath }}")
-            [[ -n "${{ inputs.docker_image }}"     ]] && make_args+=(-i "${{ inputs.docker_image }}")
+            [[ -n "${INPUT_KERNEL_SOURCE}"    ]] && make_args+=(-r "${INPUT_KERNEL_SOURCE}")
+            [[ -n "${INPUT_KERNEL_VERSION}"   ]] && make_args+=(-k "${INPUT_KERNEL_VERSION}")
+            [[ -n "${INPUT_KERNEL_AUTO}"      ]] && make_args+=(-a "${INPUT_KERNEL_AUTO}")
+            [[ -n "${INPUT_KERNEL_PACKAGE}"   ]] && make_args+=(-m "${INPUT_KERNEL_PACKAGE}")
+            [[ -n "${INPUT_AUTO_PATCH}"       ]] && make_args+=(-p "${INPUT_AUTO_PATCH}")
+            [[ -n "${INPUT_KERNEL_TOOLCHAIN}" ]] && make_args+=(-t "${INPUT_KERNEL_TOOLCHAIN}")
+            [[ -n "${INPUT_COMPRESS_FORMAT}"  ]] && make_args+=(-z "${INPUT_COMPRESS_FORMAT}")
+            [[ -n "${INPUT_DELETE_SOURCE}"    ]] && make_args+=(-d "${INPUT_DELETE_SOURCE}")
+            [[ -n "${INPUT_SILENT_LOG}"       ]] && make_args+=(-s "${INPUT_SILENT_LOG}")
+            [[ -n "${INPUT_CCACHE_CLEAR}"     ]] && make_args+=(-c "${INPUT_CCACHE_CLEAR}")
+            [[ -n "${INPUT_CONFIG_FLAVOR}"    ]] && make_args+=(-f "${INPUT_CONFIG_FLAVOR}")
+            [[ -n "${INPUT_ENABLE_LOG}"       ]] && make_args+=(-l "${INPUT_ENABLE_LOG}")
+            [[ -n "${INPUT_DOCKER_HOSTPATH}"  ]] && make_args+=(-h "${INPUT_DOCKER_HOSTPATH}")
+            [[ -n "${INPUT_DOCKER_IMAGE}"     ]] && make_args+=(-i "${INPUT_DOCKER_IMAGE}")
             [[ -n "${kernel_sign}"                 ]] && make_args+=(-n "${kernel_sign}")
             sudo ./recompile "${make_args[@]}"
 
-            cd ${{ inputs.docker_hostpath || github.action_path }}
+            cd "${INPUT_DOCKER_HOSTPATH:-${ACTION_PATH}}"
             kernel_outpath="compile-kernel/output"
             output_tags="$(ls -l ${kernel_outpath}/*.tar.gz 2>/dev/null | awk '{print $9}' | grep -oP '\d+\.\d+\.\d+' | sort -u | xargs | tr "[ ]" "_")"
             echo -e "Setting output environment variables."

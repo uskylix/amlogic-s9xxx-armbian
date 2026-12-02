@@ -150,7 +150,7 @@ docker_install() {
     [[ -d "/etc/docker" ]] || mkdir -p /etc/docker
     if [[ "${source_id}" -ne "1" ]]; then
         # Docker registry mirrors for China
-        sudo cat >/etc/docker/daemon.json <<EOF
+        sudo tee /etc/docker/daemon.json >/dev/null <<EOF
 {
   "bip": "172.31.0.1/24",
   "data-root": "/var/lib/docker/",
@@ -168,7 +168,7 @@ docker_install() {
 EOF
     else
         # Docker official registry
-        sudo cat >/etc/docker/daemon.json <<EOF
+        sudo tee /etc/docker/daemon.json >/dev/null <<EOF
 {
   "bip": "172.31.0.1/24",
   "data-root": "/var/lib/docker/",

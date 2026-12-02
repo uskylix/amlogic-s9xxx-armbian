@@ -4,7 +4,7 @@
 
 # Armbian / 岸边
 
-[English Instructions](README.md) | [中文说明](README.cn.md) | [日本語説明](README.ja.md)
+[English Instructions](README.md) | [日本語説明](README.ja.md) | [Hướng dẫn Tiếng Việt](README.vi.md)
 
 Armbian（中文名：岸边）是基于 Debian/Ubuntu 构建的专为 ARM 芯片设计的轻量级 Linux 发行版。Armbian 系统精简、干净，100% 兼容并继承了 Debian/Ubuntu 的功能与丰富的软件生态，可以安全稳定地运行在 TF/SD/USB 及设备的 eMMC 存储中。本项目保留了 Armbian 官方系统的完整性，并进一步拓展了对电视盒子等非官方支持设备的适配，同时增加了一系列便捷操作命令。现在你可以将电视盒子的安卓 TV 系统替换为 Armbian，使其成为一台功能强大的服务器。
 
@@ -215,7 +215,7 @@ sudo apt-get install -y $(cat compile-kernel/tools/script/ubuntu2404-build-armbi
 | -k | Kernel | 指定 [kernel](https://github.com/ophub/kernel/releases/tag/kernel_stable) 版本，如 `-k 6.6.12`。多个内核使用 `_` 进行连接，如 `-k 6.6.12_5.15.50`。通过 `-k` 参数自由指定的内核版本只对使用 `stable/flippy/beta` 的内核有效。其他内核系列例如 [rk3588](https://github.com/ophub/kernel/releases/tag/kernel_rk3588) / [rk35xx](https://github.com/ophub/kernel/releases/tag/kernel_rk35xx) 等只能使用特定内核。 |
 | -a | AutoKernel | 设置是否自动采用同系列最新版本内核。当为 `true` 时，将自动在内核仓库中查找 `-k` 指定内核（如 6.6.12）的同系列是否有更新版本，若存在更新版本则自动替换。设置为 `false` 时将使用指定版本编译。默认值：`true` |
 | -t | RootfsType | 设置系统 ROOTFS 分区的文件系统类型，可选 `ext4` 或 `btrfs`。例如：`-t btrfs`。默认值：`ext4` |
-| -s | Size | 设置系统镜像分区大小。仅设置 ROOTFS 分区大小时可只指定一个数值，例如：`-s 2560`；需同时设置 BOOTFS 和 ROOTFS 分区大小时，用 `/` 连接两个数值，例如：`-s 512/2560`。默认值：`512/2560` |
+| -s | Size | 设置系统镜像分区大小。仅设置 ROOTFS 分区大小时可只指定一个数值，例如：`-s 2560`；需同时设置 BOOTFS 和 ROOTFS 分区大小时，用 `/` 连接两个数值，例如：`-s 512/2560`。默认值：`512/3000` |
 | -n | BuilderName | 设置 Armbian 系统构建者签名。签名中请勿包含空格。默认值：none |
 
 - `sudo ./rebuild`： 使用默认配置，对全部型号的设备进行打包。
@@ -261,7 +261,7 @@ sudo apt-get install -y $(cat compile-kernel/tools/script/ubuntu2404-build-armbi
 | armbian_kernel | 6.12.y_6.18.y | 设置内核 [版本](https://github.com/ophub/kernel/releases/tag/kernel_stable)，功能参考 `-k` |
 | auto_kernel | true | 设置是否自动采用同系列最新版本内核，功能参考 `-a` |
 | armbian_fstype | ext4 | 设置系统 ROOTFS 分区的文件系统类型，功能参考 `-t` |
-| armbian_size | 512/2560 | 设置系统 BOOTFS 和 ROOTFS 分区的大小，功能参考 `-s` |
+| armbian_size | 512/3000 | 设置系统 BOOTFS 和 ROOTFS 分区的大小，功能参考 `-s` |
 | armbian_files | false | 添加自定义 Armbian 文件。设置后，该目录下的所有文件将被复制到 [common-files](build-armbian/armbian-files/common-files) 中。目录结构必须与 Armbian 根目录保持一致，以确保文件正确覆盖到固件中（例如：默认配置文件应存放于 `etc/default/` 子目录下）。 |
 | builder_name | none | 设置 Armbian 系统构建者签名，功能参考 `-n` |
 

@@ -71,7 +71,7 @@ You can compile the kernel directly in an [Armbian](https://github.com/ophub/aml
 
 1. In the [Actions](https://github.com/ophub/amlogic-s9xxx-armbian/actions) page, select **_`Compile the kernel`_** and click the **_`Run workflow`_** button to compile.
 
-2. See the use of the template [compile-kernel-via-docker.yml](../.github/workflows/compile-kernel-via-docker.yml). The code is as follows:
+2. See the [compile-kernel.yml](../.github/workflows/compile-kernel.yml) workflow for an example. The code is as follows:
 
 ```yaml
 - name: Compile the kernel

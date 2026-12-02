@@ -39,7 +39,7 @@ set_interface_metric() {
     
     local current_metric=$(nmcli -t -f ipv4.route-metric connection show "$connection_name" 2>/dev/null | cut -d: -f2)
     
-    if [ "$current_metric" -eq "$target_metric" 2>/dev/null ]; then
+    if [ "$current_metric" -eq "$target_metric" ] 2>/dev/null; then
         log "$iface metric already $target_metric, no change needed"
         return 0
     fi

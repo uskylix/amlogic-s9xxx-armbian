@@ -91,7 +91,7 @@ check_depends() {
     if [[ "${is_missing}" -eq "1" ]]; then
         echo -e "${INFO} Installing missing dependencies..."
         sudo apt-get update
-        sudo apt-get install -y ${necessary_packages[@]}
+        sudo apt-get install -y "${necessary_packages[@]}"
         [[ "${?}" -ne "0" ]] && error_msg "Failed to install dependencies. Update aborted."
     else
         echo -e "${INFO} All dependencies are satisfied."
@@ -372,7 +372,7 @@ search_kernel() {
     # Set the kernel save path and clear old files
     kernel_save_path="/var/cache/apt/archives/ophub"
     [[ -d "${kernel_save_path}" ]] || mkdir -p "${kernel_save_path}"
-    rm -rf "${kernel_save_path}"/*
+    rm -rf "${kernel_save_path:?}/"*
     # Set the kernel path
     kernel_path="${kernel_save_path}"
     local_found="no"
@@ -578,7 +578,7 @@ backup_kernel() {
     echo -e "${STEPS} Backing up the current kernel..."
 
     [[ -d "${backup_path}" ]] || mkdir -p ${backup_path}
-    rm -rf ${backup_path}/${current_kernel}
+    rm -rf "${backup_path:?}/${current_kernel:?}"
 
     # Keep the latest 3 kernel backups and delete the others.
     backup_kernel_list=()
@@ -588,7 +588,7 @@ backup_kernel() {
 
     if [[ "${#backup_kernel_list[@]}" -ge "3" ]]; then
         for ((i = 2; i < ${#backup_kernel_list[@]}; i++)); do
-            rm -rf "${backup_path}/${backup_kernel_list[$i]}"
+            rm -rf "${backup_path:?}/${backup_kernel_list[$i]}"
         done
     fi
 
@@ -764,7 +764,7 @@ update_deb_kernel() {
     restore_fdtfile
 
     # Delete kernel temporary files
-    rm -rf ${kernel_save_path}/*
+    rm -rf "${kernel_save_path:?}/"*
 
     sync && echo ""
 }
@@ -867,7 +867,7 @@ update_tar_kernel() {
     restore_fdtfile
 
     # Delete kernel temporary files
-    rm -rf ${kernel_save_path}/*
+    rm -rf "${kernel_save_path:?}/"*
 
     sync && echo ""
 }
@@ -1180,7 +1180,7 @@ if [[ "${#}" -eq 2 && "${1}" == "-b" && "${2}" == "yes" ]]; then
 fi
 
 # Execute relevant functions based on the options
-if [[ "${@}" =~ ^-s(\s)* ]]; then
+if [[ "${1:-}" == "-s" ]]; then
     # Start rescuing the kernel
     sos_kernel "${@}"
 

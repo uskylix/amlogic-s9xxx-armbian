@@ -59,7 +59,7 @@ software_101() {
     install) armbian-docker install ;;
     update) armbian-docker update ;;
     remove) armbian-docker remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -114,7 +114,7 @@ software_102() {
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -152,7 +152,7 @@ software_103() {
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -211,7 +211,7 @@ software_104() {
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -247,7 +247,7 @@ software_105() {
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -281,7 +281,7 @@ software_106() {
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -317,7 +317,7 @@ software_107() {
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -353,7 +353,7 @@ software_108() {
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -385,7 +385,7 @@ software_109() {
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -418,7 +418,7 @@ software_110() {
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -451,7 +451,7 @@ software_111() {
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -484,7 +484,7 @@ software_112() {
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -521,7 +521,7 @@ software_113() {
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -555,7 +555,7 @@ software_114() {
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -587,7 +587,7 @@ software_115() {
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -618,7 +618,7 @@ software_116() {
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -633,7 +633,7 @@ software_117() {
     mkdir -p ${install_path}/{config/,data/,log/}
     # Initialize the configuration file
     mosquitto_conf="${install_path}/config/mosquitto.conf"
-    sudo cat >${mosquitto_conf} <<EOF
+    sudo tee "${mosquitto_conf}" >/dev/null <<EOF
 persistence true
 persistence_location ${install_path}/data
 log_dest file ${install_path}/log/mosquitto.log
@@ -664,7 +664,7 @@ EOF
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -719,7 +719,7 @@ software_118() {
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -759,7 +759,7 @@ software_119() {
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -794,7 +794,7 @@ software_120() {
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -835,7 +835,7 @@ software_121() {
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -866,7 +866,7 @@ software_122() {
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -905,7 +905,7 @@ software_123() {
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -937,7 +937,7 @@ software_124() {
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -981,7 +981,7 @@ software_125() {
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -1019,7 +1019,7 @@ software_126() {
         ;;
     update) docker_update ;;
     remove) docker_remove ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 

@@ -91,7 +91,7 @@ software_install() {
     # Copy the complete setup example
     sudo cp -f ${software_dir}/frps_full.ini /etc/frp
     # Generate common custom settings file
-    sudo cat >${software_conf} <<EOF
+    sudo tee "${software_conf}" >/dev/null <<EOF
 [common]
 bind_addr = 0.0.0.0
 bind_port = 7000
@@ -119,7 +119,7 @@ EOF
 
     # Add frps.service
     echo -e "${INFO} Add frps.service to: [ ${software_service} ]"
-    sudo cat >${software_service} <<EOF
+    sudo tee "${software_service}" >/dev/null <<EOF
 [Unit]
 Description=frps
 After=network.target

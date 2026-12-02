@@ -90,7 +90,7 @@ software_201() {
             software_install "xrdp xorgxrdp"
 
             # Configure xrdp
-            sudo cat <<EOF >>/etc/xrdp/xrdp.ini
+            sudo tee -a /etc/xrdp/xrdp.ini >/dev/null <<EOF
 
 [xrdp2]
 name=Custom_Remote_Desktop
@@ -133,7 +133,7 @@ EOF
         echo -e "${SUCCESS} Desktop removed successfully. Restarting..."
         reboot
         ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -172,7 +172,7 @@ software_202() {
         *) error_msg "Unsupported system: [ ${VERSION_CODENAME} ]" ;;
         esac
         ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -182,7 +182,7 @@ software_203() {
     install) software_install "vlc" ;;
     update) software_update ;;
     remove) software_remove "vlc" ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -192,7 +192,7 @@ software_204() {
     install) software_install "mpv" ;;
     update) software_update ;;
     remove) software_remove "mpv" ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -202,7 +202,7 @@ software_205() {
     install) software_install "gimp" ;;
     update) software_update ;;
     remove) software_remove "gimp" ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -212,7 +212,7 @@ software_206() {
     install) software_install "krita" ;;
     update) software_update ;;
     remove) software_remove "krita" ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -222,7 +222,7 @@ software_207() {
     install) software_install "libreoffice libreoffice-l10n-zh-cn libreoffice-help-zh-cn" ;;
     update) software_update ;;
     remove) software_remove "libreoffice libreoffice-l10n-zh-cn libreoffice-help-zh-cn" ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -232,7 +232,7 @@ software_208() {
     install) software_install "shotcut" ;;
     update) software_update ;;
     remove) software_remove "shotcut" ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -242,7 +242,7 @@ software_209() {
     install) software_install "kdenlive" ;;
     update) software_update ;;
     remove) software_remove "kdenlive" ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -252,7 +252,7 @@ software_210() {
     install) software_install "thunderbird" ;;
     update) software_update ;;
     remove) software_remove "thunderbird" ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -262,7 +262,7 @@ software_211() {
     install) software_install "evolution" ;;
     update) software_update ;;
     remove) software_remove "evolution" ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -272,7 +272,7 @@ software_212() {
     install) software_install "gwenview" ;;
     update) software_update ;;
     remove) software_remove "gwenview" ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -282,7 +282,7 @@ software_213() {
     install) software_install "eog" ;;
     update) software_update ;;
     remove) software_remove "eog" ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -297,7 +297,7 @@ software_214() {
         ;;
     update) software_update ;;
     remove) software_remove "code" ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -307,7 +307,7 @@ software_215() {
     install) software_install "gedit" ;;
     update) software_update ;;
     remove) software_remove "gedit" ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -317,7 +317,7 @@ software_216() {
     install) software_install "flameshot" ;;
     update) software_update ;;
     remove) software_remove "flameshot" ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 

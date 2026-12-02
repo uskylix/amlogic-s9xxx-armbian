@@ -77,7 +77,7 @@ software_303() {
         sudo rm -rf /etc/nps /root/conf/nps.conf /usr/local/bin/nps /usr/local/bin/nps-update /usr/bin/nps /usr/bin/nps-update 2>/dev/null
         echo -e "${SUCCESS} NPS removed successfully."
         ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -124,7 +124,7 @@ software_304() {
         sudo rm -rf /etc/npc /root/conf/npc.conf /usr/local/bin/npc /usr/local/bin/npc-update /usr/bin/npc /usr/bin/npc-update 2>/dev/null
         echo -e "${SUCCESS} NPC removed successfully."
         ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -171,7 +171,7 @@ software_305() {
         ;;
     update) software_update ;;
     remove) software_remove "plexmediaserver" ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -217,7 +217,7 @@ software_306() {
         ;;
     update) software_update ;;
     remove) software_remove "emby-server" ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -281,7 +281,7 @@ software_307() {
             [[ -n "${get_gateway}" ]] && my_gateway="${get_gateway}"
         }
         sudo rm -f ${my_network_br0} 2>/dev/null
-        sudo cat >${my_network_br0} <<EOF
+        sudo tee "${my_network_br0}" >/dev/null <<EOF
 # Network card settings
 allow-hotplug ${my_network_card}
 iface ${my_network_card} inet manual
@@ -303,7 +303,7 @@ iface br0 inet static
 EOF
 
         # Disable netfilter on KVM bridge
-        sudo cat >>/etc/sysctl.conf <<EOF
+        sudo tee -a /etc/sysctl.conf >/dev/null <<EOF
 net.bridge.bridge-nf-call-ip6tables = 0
 net.bridge.bridge-nf-call-iptables = 0
 net.bridge.bridge-nf-call-arptables = 0
@@ -331,7 +331,7 @@ EOF
         software_remove "${kvm_package_list}"
         sudo rm -f ${my_network_br0} 2>/dev/null
         ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -384,7 +384,7 @@ software_308() {
             [[ -n "${get_gateway}" ]] && my_gateway="${get_gateway}"
         }
         sudo mv -f ${my_interfaces} ${my_interfaces}.bak 2>/dev/null
-        sudo cat >${my_interfaces} <<EOF
+        sudo tee "${my_interfaces}" >/dev/null <<EOF
 auto lo
 iface lo inet loopback
 
@@ -409,7 +409,7 @@ EOF
         [[ -n "${get_hostname}" ]] && my_hostname="${get_hostname}"
         echo -e "${INFO} Set the hostname: [ ${my_hostname} ]"
         sudo hostnamectl set-hostname ${my_hostname}
-        sudo cat >/etc/hosts <<EOF
+        sudo tee /etc/hosts >/dev/null <<EOF
 127.0.0.1	localhost
 ${my_address}	${my_hostname}
 EOF
@@ -486,7 +486,7 @@ EOF
             cp -f $(ls -l ~/.ssh/authorized_keys | awk '{print $NF}') ~/.ssh/authorized_keys_2
             chmod 600 ~/.ssh/authorized_keys_2
             sudo sed -i '/AuthorizedKeysFile/d' /etc/ssh/sshd_config
-            sudo echo "AuthorizedKeysFile .ssh/authorized_keys .ssh/authorized_keys_2" >>/etc/ssh/sshd_config
+            echo "AuthorizedKeysFile .ssh/authorized_keys .ssh/authorized_keys_2" | sudo tee -a /etc/ssh/sshd_config >/dev/null
             sudo /etc/init.d/ssh restart
         }
 
@@ -507,7 +507,7 @@ EOF
         ;;
     update) software_update ;;
     remove) software_remove "${pve_package_list}" ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -533,7 +533,7 @@ software_309() {
         sudo casaos-uninstall
         echo -e "${SUCCESS} CasaOS uninstallation successful."
         ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 
@@ -562,7 +562,7 @@ software_310() {
         sync && sleep 3
         echo -e "${SUCCESS} ArozOS uninstallation successful."
         ;;
-    *) error_msg "Invalid input parameter: [ ${@} ]" ;;
+    *) error_msg "Invalid input parameter: [ ${*} ]" ;;
     esac
 }
 

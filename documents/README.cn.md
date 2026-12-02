@@ -459,11 +459,11 @@ docker rm -f armbian-resolute
 
 ## 9. 编译 Armbian 内核
 
-支持在 Ubuntu、Debian 或 Armbian 系统中编译内核，同时支持本地编译和 GitHub Actions 云编译，具体方法详见 [内核编译说明](../../compile-kernel/README.cn.md)。
+支持在 Ubuntu、Debian 或 Armbian 系统中编译内核，同时支持本地编译和 GitHub Actions 云编译，具体方法详见 [内核编译说明](../compile-kernel/README.cn.md)。
 
 ### 9.1 如何添加自定义内核补丁
 
-当内核补丁目录 [tools/patch](../../compile-kernel/tools/patch) 中有通用内核补丁目录（`common-kernel-patches`），或者有 `与内核源码库同名` 的目录时（例如 [linux-5.15.y](https://github.com/unifreq/linux-5.15.y)），可以使用 `-p true` 自动应用内核补丁。补丁目录的命名规范如下：
+当内核补丁目录 [tools/patch](../compile-kernel/tools/patch) 中有通用内核补丁目录（`common-kernel-patches`），或者有 `与内核源码库同名` 的目录时（例如 [linux-5.15.y](https://github.com/unifreq/linux-5.15.y)），可以使用 `-p true` 自动应用内核补丁。补丁目录的命名规范如下：
 
 ```shell
 ~/amlogic-s9xxx-armbian
@@ -1303,7 +1303,7 @@ eMMC 表中，每一块存储区域的最后一栏为可写入的情况，绿色
 
 #### 12.10.4 用于 eMMC 安装
 
-若设备在使用 `armbian-install` 且 `-a` 参数（使用 [ampart](https://github.com/7Ji/ampart) 调整 eMMC 分区布局）为 `yes`（默认值）时失败，则该设备无法使用最优分区布局（即把 DTB 分区信息调整为只有 `data` ，再由此生成 eMMC 分区信息，然后将所有还存在的分区均向前挪动，如此一来，117M 向后的空间便均可使用），你需要在 [armbian-install](../build-armbian/armbian-files/common-files/usr/sbin/armbian-install) 中修改对应的分区信息。
+若设备在使用 `armbian-install` 且 `-a` 参数（使用 [ampart](https://github.com/7Ji/ampart) 调整 eMMC 分区布局）为 `yes`（默认值）时失败，则该设备无法使用最优分区布局（即把 DTB 分区信息调整为只有 `data` ，再由此生成 eMMC 分区信息，然后将所有还存在的分区均向前挪动，如此一来，117M 向后的空间便均可使用），你需要在 [armbian-install](../build-armbian/armbian-files/platform-files/amlogic/rootfs/usr/sbin/armbian-install) 中修改对应的分区信息。
 
 此文件中，声明分区布局的关键参数有三个：`BLANK1`, `BOOT`, `BLANK2`。其中 `BLANK1` 表示从 eMMC 开头算起的不可使用的大小；`BOOT` 表示 `BLANK1` 之后用于存放内核、DTB 等文件的分区大小，建议不小于 256M；`BLANK2` 表示 `BOOT` 之后不可使用的大小；在此之后的空间会全部用来创建 `ROOT` 分区，储存整个系统中 `/boot` 挂载点以外的数据。三者均应为整数，且单位为MiB (1 MiB = 1024 KiB = 1024^2 Byte)
 

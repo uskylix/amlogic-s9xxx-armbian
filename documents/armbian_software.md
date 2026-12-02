@@ -1,6 +1,6 @@
 # Armbian Software Center
 
-[English Instructions](#armbian-software-center) | [中文说明](#armbian-软件中心) | [日本語説明](#armbian-ソフトウェアセンター)
+[English Instructions](#armbian-software-center) | [中文说明](#armbian-软件中心) | [日本語説明](#armbian-ソフトウェアセンター) | [Hướng dẫn Tiếng Việt](#trung-tâm-phần-mềm-armbian)
 
 Based on user feedback and requests in [Issues](https://github.com/ophub/amlogic-s9xxx-armbian/issues), commonly used [software](../build-armbian/armbian-files/common-files/usr/share/ophub/armbian-software/software-list.conf) has been gradually integrated to provide one-click install/update/uninstall operations. This includes `Docker images`, `desktop software`, `application services`, and more.
 
@@ -116,6 +116,123 @@ The software center scripts and commands are stored in the [/usr/share/ophub/arm
 - `Supported Release`: Specifies the supported Armbian `system version codenames`. Use `all` to indicate support for all versions. For partial support, list the version codenames separated by `@`.
 
 Contributions of additional software are welcome. Feel free to submit requests in [Issues](https://github.com/ophub/amlogic-s9xxx-armbian/issues).
+
+# Trung tâm phần mềm Armbian
+
+Dựa trên phản hồi và yêu cầu của người dùng trong [Issues](https://github.com/ophub/amlogic-s9xxx-armbian/issues), dự án đã dần tích hợp các [phần mềm](../build-armbian/armbian-files/common-files/usr/share/ophub/armbian-software/software-list.conf) thường dùng để hỗ trợ cài đặt/cập nhật/gỡ cài đặt chỉ bằng một lần chọn. Danh sách bao gồm `Docker image`, `phần mềm desktop`, `dịch vụ ứng dụng` và nhiều phần mềm khác.
+
+## Giới thiệu phần mềm
+
+| ID | Tên phần mềm | Trang chủ | DockerHub:Cổng | Giới thiệu |
+| --- | --- | --- | --- | --- |
+| 101 | Docker | [Trang chủ](https://www.docker.com/) | [Docker](https://docs.docker.com/engine/install/) | Nền tảng mở để phát triển, phân phối và chạy ứng dụng. |
+| 102 | Portainer | [Trang chủ](https://www.portainer.io/) | [Docker](https://hub.docker.com/r/portainer/portainer-ce) :9443 | Nền tảng quản lý container phổ biến hàng đầu thế giới. |
+| 103 | Yacht | [Trang chủ](https://yacht.sh/) | [Docker](https://hub.docker.com/r/selfhostedpro/yacht) :8001 | Giao diện quản lý container tập trung vào mẫu cấu hình và triển khai chỉ với một lần nhấp. |
+| 104 | Transmission | [Trang chủ](https://transmissionbt.com/) | [Docker](https://github.com/linuxserver/docker-transmission) :9091 | Trình khách BitTorrent đa nền tảng. |
+| 105 | qBittorrent | [Trang chủ](https://www.qbittorrent.org/) | [Docker](https://hub.docker.com/r/linuxserver/qbittorrent) :8080 | Trình khách BitTorrent. |
+| 106 | NextCloud | [Trang chủ](https://nextcloud.com/) | [Docker](https://hub.docker.com/r/arm64v8/nextcloud) :8088 | Nền tảng tự lưu trữ để truy cập và đồng bộ tệp, với các tính năng cộng tác cùng giao diện desktop, di động và web. |
+| 107 | Jellyfin | [Trang chủ](https://jellyfin.org/) | [Docker](https://hub.docker.com/r/linuxserver/jellyfin) :8096 | Hệ thống media phần mềm tự do, cho phép bạn quản lý và phát trực tuyến nội dung media của mình. |
+| 108 | HomeAssistant | [Trang chủ](https://www.home-assistant.io/) | [Docker](https://hub.docker.com/r/linuxserver/homeassistant) :8123 | Tích hợp với hơn một nghìn thiết bị và dịch vụ, đồng thời cung cấp các tính năng tự động hóa mạnh mẽ. |
+| 109 | Kodbox | [Trang chủ](https://kodcloud.com/) | [Docker](https://hub.docker.com/r/kodcloud/kodbox) :8081 | Giải pháp quản lý tài liệu trực tuyến trên đám mây riêng. |
+| 110 | CouchPotato | [Trang chủ](https://couchpota.to/) | [Docker](https://hub.docker.com/r/linuxserver/couchpotato) :5050 | Trình tải NZB và torrent tự động, có thể tự tìm phim bạn muốn xem. |
+| 111 | Sonarr | [Trang chủ](https://sonarr.tv/) | [Docker](https://hub.docker.com/r/linuxserver/sonarr) :8989 | Trình ghi hình cá nhân (PVR) dành cho người dùng Usenet và BitTorrent. |
+| 112 | Radarr | [Trang chủ](https://radarr.video/) | [Docker](https://hub.docker.com/r/linuxserver/radarr) :7878 | Trình quản lý bộ sưu tập phim dành cho người dùng Usenet và BitTorrent. |
+| 113 | Syncthing | [Trang chủ](https://syncthing.net/) | [Docker](https://hub.docker.com/r/linuxserver/syncthing) :8384 | Chương trình đồng bộ tệp liên tục. |
+| 114 | FileBrowser | [Trang chủ](https://filebrowser.org/) | [Docker](https://hub.docker.com/r/filebrowser/filebrowser) :8002 | Giao diện quản lý tệp trong thư mục được chỉ định; hỗ trợ tải lên, xóa, xem trước, đổi tên và chỉnh sửa tệp. |
+| 115 | Heimdall | [Trang chủ](https://heimdall.site/) | [Docker](https://hub.docker.com/r/linuxserver/heimdall) :8003 | Giúp sắp xếp các liên kết đến những trang web và ứng dụng web bạn thường dùng theo cách đơn giản. |
+| 116 | Node-RED | [Trang chủ](https://nodered.org/) | [Docker](https://nodered.org/docs/getting-started/docker) :1880 | Công cụ lập trình với trình chỉnh sửa trên trình duyệt, giúp kết nối các luồng bằng nhiều nút có sẵn và triển khai chúng chỉ bằng một lần nhấp. |
+| 117 | Mosquitto | [Trang chủ](https://www.mosquitto.org/) | [Docker](https://hub.docker.com/r/arm64v8/eclipse-mosquitto) :1883 | Giao thức MQTT cung cấp phương thức truyền tin nhẹ dựa trên mô hình publish/subscribe. Eclipse Mosquitto là máy chủ mã nguồn mở cho các phiên bản MQTT 5, 3.1.1 và 3.1. |
+| 118 | OpenWrt | [Trang chủ](https://www.openwrt.org/) | [Docker](https://hub.docker.com/r/ophub/openwrt-armv8) :80 | Hệ điều hành Linux dành cho thiết bị nhúng, có hơn 3.000 gói ứng dụng tiêu chuẩn và hỗ trợ phong phú các tiện ích bổ sung của bên thứ ba. |
+| 119 | Netdata | [Trang chủ](https://learn.netdata.cloud/) | [Docker](https://hub.docker.com/r/netdata/netdata) :19999 | Công cụ giám sát phân tán theo thời gian thực về hiệu năng và tình trạng của hệ thống, ứng dụng. |
+| 120 | XunLei | [Trang chủ](https://github.com/cnk3x/xunlei) | [Docker](https://hub.docker.com/r/cnk3x/xunlei) :2345 | Dịch vụ tải xuống từ xa Thunder, được trích xuất từ bộ ứng dụng Thunder dành cho Synology. |
+| 121 | Docker-Headless | [Trang chủ](https://github.com/infrastlabs/docker-headless) | [Docker](https://hub.docker.com/r/infrastlabs/docker-headless) :10081 | Desktop từ xa hỗ trợ âm thanh, locale và IBus; có nhiều môi trường desktop như Gnome, Plasma, Mate, Xfce và Cinnamon. |
+| 122 | Navidrome | [Trang chủ](https://www.navidrome.org/) | [Docker](https://hub.docker.com/r/deluan/navidrome) :4533 | Máy chủ và trình phát nhạc mã nguồn mở tự lưu trữ, cho phép nghe bộ sưu tập nhạc từ trình duyệt hoặc thiết bị di động. |
+| 123 | Openlist | [Trang chủ](https://www.oplist.org/) | [Docker](https://hub.docker.com/r/openlistteam/openlist) :5244 | Chương trình liệt kê tệp hỗ trợ nhiều loại lưu trữ, được xây dựng bằng Gin và Solidjs. |
+| 124 | QingLong | [Trang chủ](https://github.com/whyour/qinglong) | [Docker](https://hub.docker.com/r/whyour/qinglong) :5700 | Bảng quản lý tác vụ theo lịch, hỗ trợ TypeScript, JavaScript, Python 3 và shell. |
+| 125 | ChatGPT-Next-Web | [Trang chủ](https://github.com/Yidadaa/ChatGPT-Next-Web) | [Docker](https://hub.docker.com/r/yidadaa/chatgpt-next-web) :3000 | Giao diện ChatGPT đa nền tảng được thiết kế tốt, hỗ trợ Web, PWA, Linux, Windows và macOS. |
+| 126 | N8N | [Trang chủ](https://n8n.io/) | [Docker](https://hub.docker.com/r/n8nio/n8n) :5678 | Nền tảng tự động hóa quy trình làm việc, kết hợp sự linh hoạt của mã nguồn với tốc độ của công cụ no-code. Có hơn 400 tích hợp, AI tích hợp sẵn và giấy phép fair-code, giúp bạn tự động hóa trong khi vẫn kiểm soát dữ liệu và quá trình triển khai. |
+| 201 | Desktop:GNOME | [Trang chủ](https://www.gnome.org/) | - | GNOME cung cấp môi trường desktop tập trung, hỗ trợ bạn hoàn thành công việc. Có thể kết nối desktop với màn hình hoặc sử dụng phần mềm [desktop từ xa](https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/clients/remote-desktop-clients). |
+| 202 | Firefox | [Trang chủ](https://www.mozilla.org/) | - | Trình duyệt web xuất sắc. |
+| 203 | VLC | [Trang chủ](https://www.videolan.org/) | - | Trình phát và bộ khung đa phương tiện miễn phí, mã nguồn mở, đa nền tảng; có thể phát hầu hết các tệp đa phương tiện. |
+| 204 | MPV | [Trang chủ](https://mpv.io/) | - | Trình phát đa phương tiện miễn phí, mã nguồn mở và đa nền tảng. |
+| 205 | GIMP | [Trang chủ](https://www.gimp.org/) | - | Trình chỉnh sửa ảnh đa nền tảng. |
+| 206 | Krita | [Trang chủ](https://krita.org/) | - | Chương trình vẽ chuyên nghiệp, miễn phí và mã nguồn mở. |
+| 207 | LibreOffice | [Trang chủ](https://www.libreoffice.org/) | - | Bộ ứng dụng văn phòng miễn phí và mạnh mẽ, có giao diện gọn gàng cùng nhiều công cụ giúp bạn phát huy khả năng sáng tạo và nâng cao hiệu suất. |
+| 208 | Shotcut | [Trang chủ](https://shotcut.org/) | - | Trình chỉnh sửa video miễn phí, mã nguồn mở và đa nền tảng. |
+| 209 | Kdenlive | [Trang chủ](https://kdenlive.org/) | - | Trình chỉnh sửa video miễn phí và mã nguồn mở. |
+| 210 | Thunderbird | [Trang chủ](https://www.thunderbird.net/) | - | Giúp trải nghiệm email tốt hơn bằng cách kết hợp tốc độ, quyền riêng tư và các công nghệ mới nhất. |
+| 211 | Evolution | [Trang chủ](https://github.com/GNOME/evolution) | - | Ứng dụng quản lý thông tin cá nhân tích hợp email, lịch và sổ địa chỉ. |
+| 212 | Gwenview | [Trang chủ](https://apps.kde.org/gwenview/) | - | Trình xem ảnh nhanh và dễ dùng của KDE, phù hợp để duyệt và hiển thị bộ sưu tập ảnh. |
+| 213 | Eog | [Trang chủ](https://gitlab.gnome.org/GNOME/eog) | - | Trình xem ảnh Eye of GNOME (eog), được thiết kế để hoạt động nhanh và đầy đủ chức năng. |
+| 214 | VisualStudioCode | [Trang chủ](https://code.visualstudio.com/) | - | Trình soạn thảo mã nguồn nhẹ nhưng mạnh mẽ. |
+| 215 | Gedit | [Trang chủ](https://github.com/GNOME/gedit) | - | Trình soạn thảo văn bản đầy đủ tính năng cho môi trường desktop GNOME. Có thể dùng để ghi chú, soạn tài liệu hoặc tận dụng các tính năng nâng cao để tạo môi trường phát triển phần mềm riêng. |
+| 216 | Flameshot | [Trang chủ](https://flameshot.org/) | - | Phần mềm chụp ảnh màn hình mã nguồn mở mạnh mẽ nhưng dễ sử dụng. |
+| 301 | Frps | [Trang chủ](https://gofrp.org/) | - | Reverse proxy nhanh, giúp đưa máy chủ cục bộ phía sau NAT hoặc tường lửa ra Internet. |
+| 302 | Frpc | [Trang chủ](https://gofrp.org/) | - | Ứng dụng reverse proxy hiệu năng cao, tập trung vào kết nối xuyên mạng nội bộ; hỗ trợ TCP, UDP, HTTP, HTTPS và các giao thức khác. |
+| 303 | NPS | [Trang chủ](https://ehang-io.github.io/nps) | - | Máy chủ proxy xuyên mạng nội bộ nhẹ, hiệu năng cao, nhiều tính năng và có giao diện quản lý web. |
+| 304 | NPC | [Trang chủ](https://ehang-io.github.io/nps) | - | Các máy khách của NPS. |
+| 305 | Plex | [Trang chủ](https://www.plex.tv/) | - | Tập hợp media cá nhân trên máy chủ, phim và chương trình theo yêu cầu, TV trực tiếp, podcast, chương trình web và nhạc trực tuyến trong một ứng dụng dùng được trên mọi thiết bị. |
+| 306 | Emby-Server | [Trang chủ](https://emby.media/) | - | Đồng bộ media cá nhân lên đám mây để dễ sao lưu, lưu trữ và chuyển đổi. Lưu nội dung ở nhiều độ phân giải để phát trực tiếp từ mọi thiết bị. |
+| 307 | KVM | [Trang chủ](https://virt-manager.org/) | - | KVM (Kernel-Based Virtual Machines) là giải pháp ảo hóa hoàn chỉnh cho Linux, sử dụng các phần mở rộng ảo hóa. Ứng dụng virt-manager cung cấp giao diện desktop để quản lý máy ảo qua libvirt; ngoài KVM, ứng dụng còn quản lý Xen và LXC (Linux container). Máy ảo KVM có thể cài [OpenWrt](https://github.com/unifreq/openwrt_packit), Debian, Ubuntu, OpenSUSE, ArchLinux, CentOS, Gentoo, KyLin, UOS, v.v. |
+| 308 | PVE | [Trang chủ](https://github.com/pimox/pimox7) | https://IP:8006 | Giải pháp quản lý ảo hóa máy chủ mã nguồn mở dựa trên QEMU/KVM và LXC. Có thể quản lý máy ảo, container, cụm tính sẵn sàng cao, lưu trữ và mạng qua giao diện web tích hợp hoặc CLI. |
+| 309 | CasaOS | [Trang chủ](https://github.com/IceWhaleTech/CasaOS) | http://IP | Hệ thống đám mây cá nhân mã nguồn mở, đơn giản, dễ dùng và có giao diện đẹp. |
+| 310 | ArozOS | [Trang chủ](https://github.com/tobychui/arozos) | http://IP:8080 | Hệ điều hành desktop trên nền web dành cho thiết bị công suất thấp, có các chức năng quản lý tệp/đĩa, thống kê mạng, máy chủ web và nhiều tính năng khác. |
+
+## Hướng dẫn sử dụng Trung tâm phần mềm
+
+Đăng nhập vào hệ thống Armbian rồi nhập lệnh:
+
+```shell
+armbian-software
+```
+
+Danh sách phần mềm đã tích hợp cùng các tùy chọn quản lý nhanh sẽ xuất hiện, ví dụ:
+
+```shell
+root@armbian:~# armbian-software
+[ STEPS ] Start selecting software [ Current system: debian/bullseye ]...
+----------------------------------------------------------
+ID    NAME                STATE           MANAGE
+----------------------------------------------------------
+102   Portainer           installed       update/remove
+202   Firefox             installed       update/remove
+302   Frpc                not-installed   install
+...
+----------------------------------------------------------
+[ OPTIONS ] Please Input Software ID:
+```
+
+- `Phần mềm chưa cài`: trạng thái hiển thị `not-installed`. Nhập `ID` của phần mềm để cài đặt.
+- `Phần mềm đã cài`: trạng thái hiển thị `installed`. Nhập `ID` của phần mềm rồi làm theo hướng dẫn để `update` hoặc `remove`.
+
+> Lưu ý với Docker `101`: `update` chỉ cập nhật các gói Docker, không thay đổi phần còn lại của hệ thống. `remove` gỡ Docker nhưng **giữ lại** dữ liệu trong `/var/lib/docker` (image, container và volume). Để xóa cả dữ liệu này, chạy `armbian-docker remove --purge-data` rồi nhập `YES` để xác nhận. Chạy `armbian-docker -h` để xem chi tiết.
+
+## Hướng dẫn phát triển Trung tâm phần mềm
+
+Các tập lệnh và lệnh của Trung tâm phần mềm được lưu trong thư mục [/usr/share/ophub/armbian-software](../build-armbian/armbian-files/common-files/usr/share/ophub/armbian-software). Dùng `armbian-software -u` để đồng bộ và tải thư mục này về hệ thống cục bộ, qua đó cập nhật danh sách phần mềm. Các tệp có tên bắt đầu bằng số là `tập lệnh cài đặt một lần nhấp` cho phần mềm tương ứng. [software-command.sh](../build-armbian/armbian-files/common-files/usr/share/ophub/armbian-software/software-command.sh) là `tệp lệnh dùng chung` để cài đặt/cập nhật/gỡ phần mềm. [software-list.conf](../build-armbian/armbian-files/common-files/usr/share/ophub/armbian-software/software-list.conf) là tệp cấu hình danh sách phần mềm, với định dạng như sau:
+
+```yaml
+# 1.ID     2.Software Name     3.AuthMethod@Package      4.Execute Selection     5.Supported Release
+102        :Portainer          :docker@portainer         :command-docker.sh      :all
+202        :Firefox            :dpkg@firefox             :command-desktop.sh     :all
+302        :Frpc               :which@frpc               :302-frpc.sh            :all
+308        :PVE                :dpkg@pve-manager         :command-service.sh     :bullseye@bookworm
+...
+```
+
+- `ID`: `mã định danh duy nhất` của phần mềm.
+- `Software Name`: `tên phần mềm` (dưới 40 ký tự).
+- `AuthMethod@Package`: `phương thức kiểm tra` trạng thái cài đặt và `gói phần mềm` tương ứng, phân tách bằng `@`.
+  - Với image container Docker, dùng phương thức `docker`. Ví dụ: `docker@portainer` kiểm tra image `portainer` đã được cài chưa.
+  - Với gói cài qua `apt`, dùng phương thức `dpkg`. Ví dụ: `dpkg@firefox` kiểm tra gói `firefox`.
+  - Nếu tệp thực thi nằm trong thư mục lệnh hệ thống (`bin`, `sbin`), dùng `which` để kiểm tra. Ví dụ: `which@frpc` xác minh dịch vụ `frpc` đã được cài.
+  - Nếu không có tệp thực thi trong các thư mục lệnh hệ thống, dùng `find` để kiểm tra đường dẫn cụ thể. Ví dụ: `find@/root/arozos` kiểm tra hệ thống `ArozOS`.
+- `Execute Selection`: chỉ định phần mềm được quản lý bằng `tệp lệnh dùng chung` hay `tập lệnh độc lập`.
+  - Với thao tác `đơn giản`, các lệnh được nhóm theo loại phần mềm trong các tệp `command-docker.sh / command-desktop.sh / command-service.sh` và đặt tên theo ID. Ví dụ: thao tác của `portainer` (ID `102`) nằm trong hàm `software_102()`.
+  - Với thao tác `phức tạp` có hướng dẫn dài, dùng các tệp tập lệnh riêng. Ví dụ: tập lệnh cài đặt `frpc` có tên `302-frpc.sh`, bắt đầu bằng ID phần mềm.
+- `Supported Release`: chỉ định các `mã phiên bản hệ thống` Armbian được hỗ trợ. Dùng `all` nếu hỗ trợ mọi phiên bản. Nếu chỉ hỗ trợ một số phiên bản, liệt kê các mã phiên bản và phân tách bằng `@`.
+
+Hoan nghênh đóng góp thêm phần mềm. Bạn có thể gửi yêu cầu trong [Issues](https://github.com/ophub/amlogic-s9xxx-armbian/issues).
 
 # Armbian 软件中心
 
